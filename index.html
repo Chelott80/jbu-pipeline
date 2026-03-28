@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///Users/vincent/Downloads/content-pipeline_6.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viral Content Pipeline</title>
+<link href="./Viral Content Pipeline_files/css2" rel="stylesheet">
+<style>
+  :root{--black:#0a0a0a;--surface:#111;--card:#181818;--border:#2a2a2a;--accent:#e8ff47;--accent2:#ff6b35;--text:#f0f0f0;--muted:#666;--success:#4ade80;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--black);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  header{border-bottom:1px solid var(--border);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(10,10,10,0.95);backdrop-filter:blur(12px);z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--accent);}
+  .logo span{color:var(--text);}
+  .stage-indicator{display:flex;gap:6px;}
+  .stage-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s;}
+  .stage-dot.active{background:var(--accent);}
+  .stage-dot.done{background:var(--success);}
+  .container{max-width:900px;margin:0 auto;padding:40px 24px 80px;}
+  .step{display:none;animation:slideIn .3s ease;}
+  .step.active{display:block;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .step-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(34px,6vw,58px);letter-spacing:2px;line-height:1;margin-bottom:12px;}
+  h1 em{color:var(--accent);font-style:normal;}
+  .sub{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:32px;max-width:580px;}
+  label{display:block;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px;}
+  textarea,input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;border-radius:8px;padding:14px 16px;outline:none;transition:border-color .2s;margin-bottom:20px;resize:vertical;line-height:1.6;}
+  textarea{min-height:160px;}
+  textarea:focus,input:focus{border-color:var(--accent);}
+  .pill-group{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;}
+  .pill{padding:8px 18px;border-radius:100px;border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;background:transparent;color:var(--muted);user-select:none;}
+  .pill:hover{border-color:var(--accent);color:var(--text);}
+  .pill.selected{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600;}
+  .toggle-row{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;}
+  .toggle-row:hover{border-color:#3a3a3a;}
+  .toggle{width:42px;height:24px;background:var(--border);border-radius:12px;position:relative;transition:background .2s;flex-shrink:0;}
+  .toggle.on{background:var(--accent);}
+  .toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;}
+  .toggle.on::after{left:21px;}
+  .toggle-label{font-size:14px;color:var(--text);font-weight:500;line-height:1.4;}
+  .toggle-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .btn-primary{background:var(--accent);color:#000;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:8px;padding:15px 36px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary:hover{background:#d4e83e;transform:translateY(-1px);}
+  .btn-secondary{background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:14px 24px;cursor:pointer;transition:all .2s;margin-right:12px;}
+  .btn-secondary:hover{border-color:var(--muted);color:var(--text);}
+  .output-grid{display:grid;gap:24px;}
+  .video-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .video-card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .video-num{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--accent);}
+  .hook-badge{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:4px 10px;border-radius:4px;text-transform:uppercase;background:#e8ff4718;color:var(--accent);border:1px solid #e8ff4730;}
+  .jbu-badge{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:4px 10px;border-radius:4px;text-transform:uppercase;background:#ff6b3518;color:var(--accent2);border:1px solid #ff6b3530;}
+  .tag{font-size:10px;font-weight:600;letter-spacing:1px;padding:3px 8px;border-radius:4px;text-transform:uppercase;}
+  .tag-tiktok{background:#ff004433;color:#ff6b8a;border:1px solid #ff004444;}
+  .tag-youtube{background:#ff000022;color:#ff6060;border:1px solid #ff000033;}
+  .duration-tag{font-family:'DM Mono',monospace;font-size:10px;color:var(--success);background:#4ade8015;border:1px solid #4ade8030;padding:3px 8px;border-radius:4px;}
+  .video-card-body{padding:24px;}
+  .video-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:6px;line-height:1.2;}
+  .video-subtitle{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+  .full-script{background:var(--surface);border-radius:10px;overflow:hidden;}
+  .script-segment{border-bottom:1px solid var(--border);padding:20px 22px;}
+  .script-segment:last-child{border-bottom:none;}
+  .segment-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .segment-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+  .segment-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+  .spoken-text{font-size:15px;line-height:1.9;color:#ddd;font-weight:300;}
+  .jbu-segment .segment-title{color:var(--accent2);}
+  .jbu-segment .spoken-text{color:#c8a882;}
+  .pipeline-steps{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .pipe-step{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 14px;font-size:12px;color:var(--muted);}
+  .pipe-arrow{color:var(--border);font-size:14px;}
+  .pipe-step .tool{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);}
+  .copy-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;padding:6px 14px;border-radius:5px;cursor:pointer;transition:all .2s;}
+  .copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;gap:20px;}
+  .spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:1px;}
+  .loading-steps{display:flex;flex-direction:column;gap:8px;text-align:center;}
+  .loading-step{font-size:13px;color:var(--border);transition:color .4s;}
+  .loading-step.active{color:var(--accent);}
+  .loading-step.done{color:var(--success);}
+  .tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+  .tool-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .tool-name{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .tool-purpose{font-size:12px;color:var(--muted);line-height:1.5;}
+  .tool-cost{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);margin-top:8px;}
+  .cadence-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;margin-bottom:24px;}
+  .day-cell{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 6px;text-align:center;}
+  .day-name{font-size:10px;font-weight:600;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+  .day-action{font-size:11px;color:var(--text);line-height:1.4;}
+  .day-cell.post{border-color:var(--accent);}
+  .day-cell.post .day-name{color:var(--accent);}
+  .day-cell.rest .day-action{color:var(--muted);}
+  .strategy-note{background:var(--card);border:1px solid #e8ff4730;border-radius:10px;padding:20px 22px;margin-bottom:32px;}
+  .strategy-note-title{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;}
+  .strategy-note p{font-size:14px;color:var(--muted);line-height:1.7;}
+  .strategy-note strong{color:var(--text);}
+  @media(max-width:600px){.tools-grid{grid-template-columns:1fr;}.cadence-grid{grid-template-columns:repeat(4,1fr);}.video-card-header{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">VIRAL<span>PIPELINE</span></div>
+  <div class="stage-indicator">
+    <div class="stage-dot active" id="dot-1"></div>
+    <div class="stage-dot" id="dot-2"></div>
+    <div class="stage-dot" id="dot-3"></div>
+  </div>
+</header>
+<div class="container">
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step-1">
+    <div class="step-label">Step 01 — Content Input</div>
+    <h1>Any topic. <em>Full script.</em> Ready to record.</h1>
+    <p class="sub">The sun. Teeth. Animals. The universe. Paste any topic and get a complete 2–3 minute spoken script — written like a thoughtful friend, not a lecturer.</p>
+
+    <div class="strategy-note">
+      <div class="strategy-note-title">The JoinBeUs Content Strategy</div>
+      <p>Videos stand completely on their own — <strong>no language learning angle needed.</strong> Build trust and curiosity across any topic. Then, once every 4–5 videos, the presenter casually mentions: <strong>"A lot of what I share here, I picked up while using JoinBeUs to learn languages. The dialogues are full of real-world knowledge like this."</strong> One sentence. No pitch. The audience connects the dots themselves.</p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <label style="margin:0;">Topic or content</label>
+      <button onclick="pasteMain()" id="paste-main-btn" style="background:transparent;border:1px solid var(--border);color:var(--muted);font-family:&#39;DM Mono&#39;,monospace;font-size:11px;letter-spacing:1px;padding:5px 12px;border-radius:5px;cursor:pointer;">📋 PASTE</button>
+    </div>
+    <textarea id="topic-input" placeholder="Tap PASTE above, or type your topic here. Examples:
+— The sun is so large that one million Earths could fit inside it...
+— Your teeth are the only part of your body that cannot heal themselves...
+— Elephants are one of the few animals that can recognize themselves in a mirror...
+— The universe is 13.8 billion years old and we can only see 4% of it..."></textarea>
+
+    <label>Hook style</label>
+    <div class="pill-group" id="hook-group">
+      <div class="pill selected" onclick="selectPill(this,&#39;hook-group&#39;)">Mix all four</div>
+      <div class="pill" onclick="selectPill(this,&#39;hook-group&#39;)">Personal Stakes</div>
+      <div class="pill" onclick="selectPill(this,&#39;hook-group&#39;)">Specific Detail</div>
+      <div class="pill" onclick="selectPill(this,&#39;hook-group&#39;)">Relatable Situation</div>
+      <div class="pill" onclick="selectPill(this,&#39;hook-group&#39;)">Quiet Observation</div>
+    </div>
+
+    <label>Number of scripts</label>
+    <div class="pill-group" id="count-group">
+      <div class="pill" onclick="selectPill(this,&#39;count-group&#39;)">1 video</div>
+      <div class="pill selected" onclick="selectPill(this,&#39;count-group&#39;)">3 videos</div>
+      <div class="pill" onclick="selectPill(this,&#39;count-group&#39;)">5 videos</div>
+    </div>
+
+    <div class="toggle-row" onclick="toggleJBU()">
+      <div class="toggle" id="jbu-toggle"></div>
+      <div>
+        <div class="toggle-label">Include JoinBeUs closing mention</div>
+        <div class="toggle-sub">One casual sentence at the end. Use on every 4th or 5th video only.</div>
+      </div>
+    </div>
+
+    <div id="input-error" style="background:#ff000015;border:1px solid #ff000033;border-radius:8px;padding:14px 18px;color:#ff8080;font-size:14px;margin-bottom:16px;display:none;">Please enter your topic first.</div>
+    <button class="btn-primary" onclick="generateScripts()">Write Full Script →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step-2">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">WRITING YOUR SCRIPT</div>
+      <div class="loading-steps">
+        <div class="loading-step" id="ls-1">Reading your topic...</div>
+        <div class="loading-step" id="ls-2">Finding the human angle...</div>
+        <div class="loading-step" id="ls-3">Writing natural spoken language...</div>
+        <div class="loading-step" id="ls-4">Adding pacing and breathing room...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step-3">
+    <div class="step-label">Step 03 — Scripts Ready</div>
+    <h1>Word for word. <em>Ready to record.</em></h1>
+    <p class="sub">300–420 words of natural spoken language per script. Paste directly into ElevenLabs.</p>
+    <div class="output-grid" id="scripts-output"></div>
+
+    <div style="margin-top:52px;">
+      <div class="step-label">Production Stack</div>
+      <h1 style="font-size:36px;margin-bottom:16px;">Tools you <em>already</em> have</h1>
+      <div class="tools-grid">
+        <div class="tool-card"><div class="tool-name">ElevenLabs</div><div class="tool-purpose">Paste the full script. Generate the voice. Keep the same voice ID every video.</div><div class="tool-cost">You already have this ✓</div></div>
+        <div class="tool-card"><div class="tool-name">HeyGen Avatar IV</div><div class="tool-purpose">Upload ElevenLabs audio. Your presenter lip-syncs the full 2–3 minute script.</div><div class="tool-cost">You already have this ✓</div></div>
+        <div class="tool-card"><div class="tool-name">CapCut</div><div class="tool-purpose">Crop black bars. Auto-captions. Light music underneath at 10% volume.</div><div class="tool-cost">Free</div></div>
+        <div class="tool-card"><div class="tool-name">Buffer / Later</div><div class="tool-purpose">Schedule TikTok + YouTube Shorts simultaneously. 3 posts a week.</div><div class="tool-cost">~$15/mo</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;">
+      <div class="step-label">Weekly Rhythm</div>
+      <h1 style="font-size:36px;margin-bottom:8px;"><em>Consistent</em> beats frequent</h1>
+      <p class="sub" style="margin-bottom:16px;">3 posts per week, every week. On the 4th or 5th video, include the JoinBeUs mention.</p>
+      <div class="cadence-grid">
+        <div class="day-cell post"><div class="day-name">Mon</div><div class="day-action">Post — any topic</div></div>
+        <div class="day-cell rest"><div class="day-name">Tue</div><div class="day-action">Reply to comments</div></div>
+        <div class="day-cell post"><div class="day-name">Wed</div><div class="day-action">Post — any topic</div></div>
+        <div class="day-cell rest"><div class="day-name">Thu</div><div class="day-action">Write next scripts</div></div>
+        <div class="day-cell post"><div class="day-name">Fri</div><div class="day-action">Post — JBU mention</div></div>
+        <div class="day-cell rest"><div class="day-name">Sat</div><div class="day-action">Check metrics</div></div>
+        <div class="day-cell rest"><div class="day-name">Sun</div><div class="day-action">Produce next week</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="goBack()">← New topic</button>
+      <button class="btn-primary" onclick="goBack()">Write more scripts →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function pasteMain(){
+  const btn = document.getElementById('paste-main-btn');
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('topic-input').value = text;
+    if(btn){btn.textContent='✓ PASTED';setTimeout(()=>btn.textContent='📋 PASTE',2000);}
+  } catch(e) {
+    document.getElementById('topic-input').focus();
+    if(btn){btn.textContent='TAP FIELD → PASTE';setTimeout(()=>btn.textContent='📋 PASTE',3000);}
+  }
+}
+
+let selectedHook = 'Mix all four';
+let selectedCount = 3;
+let includeJBU = false;
+
+function selectPill(el, groupId) {
+  document.querySelectorAll('#'+groupId+' .pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  if(groupId==='hook-group') selectedHook=el.textContent.trim();
+  if(groupId==='count-group') selectedCount=parseInt(el.textContent);
+}
+
+function toggleJBU(){
+  includeJBU=!includeJBU;
+  document.getElementById('jbu-toggle').classList.toggle('on',includeJBU);
+}
+
+function setStep(n){
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('active',i===n-1));
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('dot-'+i);
+    d.classList.remove('active','done');
+    if(i<n)d.classList.add('done');
+    else if(i===n)d.classList.add('active');
+  }
+}
+
+function animateLoading(){
+  const ids=['ls-1','ls-2','ls-3','ls-4'];
+  ids.forEach((id,i)=>{
+    setTimeout(()=>{
+      if(i>0){const p=document.getElementById(ids[i-1]);if(p)p.className='loading-step done';}
+      const el=document.getElementById(id);if(el)el.className='loading-step active';
+    },i*950);
+  });
+}
+
+// Extract useful pieces from the topic text
+function parse(topic){
+  const lines = topic.split(/[\n.!?]+/).map(s=>s.trim()).filter(s=>s.length>12);
+  const first = lines[0]||topic.slice(0,100);
+  const middle = lines[Math.floor(lines.length/2)]||lines[0];
+  const last = lines[lines.length-1]||lines[0];
+  const raw = topic.trim();
+
+  // Detect subject for dynamic captions + closers
+  const lower = topic.toLowerCase();
+  const subject =
+    lower.includes('sun') || lower.includes('solar') ? 'the sun' :
+    lower.includes('universe') || lower.includes('cosmos') || lower.includes('galaxy') ? 'the universe' :
+    lower.includes('teeth') || lower.includes('tooth') || lower.includes('dental') ? 'your teeth' :
+    lower.includes('elephant') || lower.includes('animal') || lower.includes('whale') || lower.includes('bird') ? 'animals' :
+    lower.includes('brain') || lower.includes('memory') || lower.includes('mind') ? 'the brain' :
+    lower.includes('water') || lower.includes('ocean') || lower.includes('sea') ? 'water' :
+    lower.includes('sleep') ? 'sleep' :
+    lower.includes('heart') || lower.includes('blood') ? 'the heart' :
+    lower.includes('language') || lower.includes('word') || lower.includes('speak') ? 'language' :
+    lower.includes('time') || lower.includes('clock') ? 'time' :
+    lower.includes('earth') || lower.includes('planet') ? 'the earth' :
+    'this';
+
+  // Pull a genuinely interesting line — prefer ones with numbers or surprising words
+  const surpriseLine = lines.find(l => /\d/.test(l) || /never|only|first|last|most|least|impossible|always|every|no one|nobody/.test(l.toLowerCase())) || middle;
+
+  // Build a context-aware reframe — leads the viewer toward the realization without announcing it
+  const reframe =
+    subject === 'the sun' ? `The sun has been running for 4.6 billion years without maintenance, without fuel deliveries, without a single complaint. You've been calling it nice weather.` :
+    subject === 'the universe' ? `The universe is 13.8 billion years old. Modern humans have been around for about 300,000 years. We arrived very late, looked around, and immediately started naming things.` :
+    subject === 'your teeth' ? `Every organ in your body has some capacity to repair itself. Your liver can regrow. Your skin heals. Your bones knit back together. Your teeth looked at all of that and opted out.` :
+    subject === 'animals' ? `Animals have been navigating, communicating, and solving problems for hundreds of millions of years without any of the tools we consider essential. Some of them are better at it than we are.` :
+    subject === 'the brain' ? `Every time you remember something, your brain reconstructs it from scratch — and quietly makes small edits. You've been running on a slightly revised version of your past this entire time.` :
+    subject === 'water' ? `Water is the most studied substance in science and still behaves in ways that don't fully make sense. It expands when it freezes instead of contracting. It should sink. Ice rinks would like a word.` :
+    subject === 'sleep' ? `While you sleep, your brain replays the day, consolidates memories, clears out waste, and runs repairs you'll never see. You've been setting an alarm to cut that short.` :
+    subject === 'the heart' ? `Your heart has been beating since before you were born — before you had thoughts, opinions, or a favorite food. It didn't wait for your permission. It just started.` :
+    subject === 'the earth' ? `The ground beneath you is moving right now. The continent you're standing on drifts a few centimeters every year. You call it solid ground. It's doing its best.` :
+    `${surpriseLine} — and that's the part that changes how the rest of it looks.`;
+
+  // Sticky closer — the quiet realization, delivered without fanfare
+  const stickyCloser =
+    subject === 'the sun' ? `You've been staring at a nuclear reactor your whole life. You called it a nice day.` :
+    subject === 'the universe' ? `The universe ran for 9 billion years before Earth existed. Then waited another 4 billion for you specifically. No pressure.` :
+    subject === 'your teeth' ? `Every other part of your body has a plan B. Your teeth decided not to participate in that meeting.` :
+    subject === 'animals' ? `Animals have been quietly solving problems we haven't thought to ask yet. And unlike us, they're not waiting for an app to do it.` :
+    subject === 'the brain' ? `Everything you remember is technically a rough draft. Your brain has been editing without telling you.` :
+    subject === 'water' ? `You drink something every day that science still can't fully explain. You've been calling it boring.` :
+    subject === 'sleep' ? `You spend a third of your life unconscious while your brain runs maintenance you never see. And you set an alarm to cut it short.` :
+    subject === 'the heart' ? `Your heart has beaten over two billion times without a single reminder from you. You need three alarms to wake up.` :
+    subject === 'the earth' ? `You're standing on something that has never once stopped moving. It just moves slowly enough that you never noticed.` :
+    `You've been living alongside this your entire life. You just never looked directly at it.`;
+
+  return {first, middle, last, raw, lines, subject, surpriseLine, reframe, stickyCloser};
+}
+
+// JoinBeUs closing lines — vary them
+const jbuClosers = [
+  "By the way — a lot of what I share here I actually picked up while using JoinBeUs to learn languages. The dialogues are packed with real-world knowledge like this. Worth checking out.",
+  "One thing I'll mention — I come across topics like this all the time while using JoinBeUs. It's a language learning app, but the conversations are full of real stuff about the world. That's how I found this.",
+  "I should say — I stumbled onto this topic through JoinBeUs, which I use to learn languages. The dialogues they use aren't textbook sentences. They're actual conversations about real things. Quite different.",
+  "And just as a side note — a lot of the things I talk about on this channel, I first encountered while using JoinBeUs to practice languages. You'd be surprised how much you learn about the world when the lessons are built around real situations."
+];
+
+// Hook openers by style — humor of realization, no cheap tricks, no "science lied"
+function getHook(style, p){
+  const hooks = {
+    'Personal Stakes': [
+      `${p.first}\n\nYou've known this your whole life. You just never had a reason to look at it this closely.`,
+      `Here's something that has been quietly true your entire life.\n\n${p.first}\n\nAnd most of us have been walking straight past it.`,
+      `${p.first}\n\nWhich, when you actually stop and think about it — is a fairly remarkable thing to just accept without question.`
+    ],
+    'Specific Detail': [
+      `${p.first}\n\nNot approximately. Not roughly. That's the actual figure.\n\nAnd once you know that — the rest of it looks different.`,
+      `${p.first}\n\nSit with that for a second.\n\nNot the words. The actual thing the words are describing.`,
+      `${p.first}\n\nMost people hear that, nod politely, and move on.\n\nI'd like to suggest we don't do that this time.`
+    ],
+    'Relatable Situation': [
+      `${p.first}\n\nYou've encountered this before. Probably many times.\n\nAnd like most people, you probably didn't look too closely.\n\nLet's look closely.`,
+      `Have you ever found yourself doing something completely ordinary and then suddenly wondering — wait, what is actually happening here?\n\n${p.first}\n\nThat feeling is usually a sign something interesting is nearby.`,
+      `${p.first}\n\nThis is one of those things that's so familiar it becomes invisible.\n\nUntil it isn't.`
+    ],
+    'Quiet Observation': [
+      `${p.first}\n\nThat's not a dramatic claim. There's no conspiracy involved.\n\nIt's just — quietly, persistently, unremarkably true.`,
+      `${p.first}\n\nNo one told you this. Not because it's a secret.\n\nJust because it never seemed urgent enough to mention.`,
+      `Some things are interesting in proportion to how long you've been ignoring them.\n\n${p.first}\n\nThis is one of those things.`
+    ]
+  };
+  const style2 = (style==='Mix all four')?['Personal Stakes','Specific Detail','Relatable Situation','Quiet Observation'][Math.floor(Math.random()*4)]:style;
+  const arr = hooks[style2]||hooks['Quiet Observation'];
+  return {text: arr[Math.floor(Math.random()*arr.length)], style: style2};
+}
+
+// Dynamic captions — topic-aware hashtags and opening line
+function buildCaption(p, variantIndex){
+  const subjectTags = {
+    'the sun': '#sun #space #astronomy #solarsystem',
+    'the universe': '#universe #cosmos #space #astronomy',
+    'your teeth': '#teeth #health #body #biology',
+    'animals': '#animals #nature #wildlife #biology',
+    'the brain': '#brain #neuroscience #mind #psychology',
+    'water': '#water #science #nature #earth',
+    'sleep': '#sleep #health #brain #science',
+    'the heart': '#heart #health #body #biology',
+    'the earth': '#earth #nature #science #geology',
+    'language': '#language #brain #learning #linguistics',
+    'time': '#time #physics #science #mind',
+    'this': '#facts #science #curiosity #knowledge'
+  };
+  const tags = subjectTags[p.subject] || subjectTags['this'];
+  const openers = [
+    `Most people don't know this about ${p.subject} 🤯`,
+    `This fact about ${p.subject} changed how I see the world 🌍`,
+    `Nobody talks about this side of ${p.subject} 👇`,
+    `I had no idea ${p.subject} worked this way 🧠`,
+    `The thing about ${p.subject} that stays with you 💡`
+  ];
+  return `${openers[variantIndex % openers.length]} ${tags} #learnontiktok #JoinBeUs`;
+}
+
+function buildScript(topic, hookStyle, jbu, variantIndex){
+  const p = parse(topic);
+  const hook = getHook(hookStyle, p);
+
+  // Core body — humor of realization, three structural variants
+  // Tone: calm, curious, a quiet grin — never announces the joke, never explains the punchline
+  const bodies = [
+    // Variant A — lead with the strange detail, let the implication land on its own
+    {
+      opening: `${p.surpriseLine}\n\nMost people hear that, nod, and move on.\n\nWhich is reasonable. But if you actually sit with it for a moment — it gets stranger.`,
+      development: `${p.reframe}\n\n${p.last}\n\nThe thing is, this has always been true. It was true yesterday. It was true ten years ago. It will be true tomorrow.\n\nYou just weren't looking at it from this angle.\n\nAnd that's the interesting part — not the fact itself, but the fact that it was sitting there the whole time, completely unremarkable, while being quietly extraordinary.`,
+      proof: `${p.middle}\n\nThis is what happens when you actually look at the things you've been taking for granted.\n\nNot with suspicion. Not with alarm. Just — properly. With the kind of attention that most things, honestly, deserve a little more of.\n\nThe world tends to reward that. Not with big revelations. Usually just a quiet grin and a slightly different way of seeing things.`
+    },
+    // Variant B — let the viewer realize they've been the subject all along
+    {
+      opening: `${p.reframe}\n\nAnd you've known this, in some sense, your whole life.\n\nYou just never had the words for it.`,
+      development: `${p.surpriseLine}\n\nThink about that for a second — not the science of it, but the personal version.\n\n${p.middle}\n\nThis is happening to you. Around you. Because of you.\n\nNot as an abstract concept. As an actual, ongoing, right-now situation.\n\nMost people find that either mildly unsettling or oddly reassuring. Sometimes both.`,
+      proof: `${p.last}\n\nOnce you start seeing this, you notice it everywhere.\n\nNot in a dramatic way. More like suddenly being able to hear a sound that was always in the background.\n\nIt was always there. You just now know what it is.`
+    },
+    // Variant C — the gap between what we assume and what's quietly, absurdly true
+    {
+      opening: `Here's what most people assume about ${p.subject}.\n\nThat they basically understand it. That it's relatively straightforward. That they don't need to think about it too hard.\n\nHere's what's actually going on.`,
+      development: `${p.reframe}\n\n${p.surpriseLine}\n\nThe gap between how we picture ${p.subject} and what ${p.subject} is actually doing is — and I say this with genuine affection for everyone involved — quite large.\n\n${p.middle}\n\nNot because we're wrong exactly. More because the full picture is considerably more interesting than the version we carry around.`,
+      proof: `${p.last}\n\nAnd this is the thing about paying closer attention to ordinary things.\n\nThey don't stop being ordinary. They just become ordinary in a much more interesting way.\n\nWhich is, honestly, the better outcome.`
+    }
+  ];
+
+  const body = bodies[variantIndex % bodies.length];
+  const jbuLine = jbu ? '\n\n' + jbuClosers[variantIndex % jbuClosers.length] : '';
+
+  const hookStyles = ['Personal Stakes','Specific Detail','Relatable Situation','Quiet Observation'];
+  const styleLabel = hookStyle==='Mix all four' ? hookStyles[variantIndex%4] : hookStyle;
+
+  return {
+    hookType: styleLabel,
+    includesJBU: jbu,
+    duration: '~2 min 30 sec',
+    segments: [
+      {icon:'🎣', label:'Hook', time:'0:00 – 0:25', text: hook.text},
+      {icon:'💬', label:'Opening', time:'0:25 – 0:55', text: body.opening},
+      {icon:'🧠', label:'Development', time:'0:55 – 1:50', text: body.development},
+      {icon:'🔬', label:'Proof & Depth', time:'1:50 – 2:20', text: body.proof},
+      {icon:'🎯', label:'Closer', time:'2:20 – 2:40', text: `${p.stickyCloser}${jbuLine}`},
+      {icon:'📱', label:'Caption', time:'', text: buildCaption(p, variantIndex)}
+    ]
+  };
+}
+
+async function generateScripts(){
+  const topic=document.getElementById('topic-input').value.trim();
+  if(!topic){document.getElementById('input-error').style.display='block';return;}
+  document.getElementById('input-error').style.display='none';
+  setStep(2);
+  animateLoading();
+  await new Promise(r=>setTimeout(r,4200));
+  const videos=[];
+  for(let i=0;i<selectedCount;i++){
+    videos.push(buildScript(topic, selectedHook, includeJBU, i));
+  }
+  renderOutput(videos);
+  setStep(3);
+}
+
+function renderOutput(videos){
+  window._videos=videos;
+  const grid=document.getElementById('scripts-output');
+  grid.innerHTML='';
+
+  videos.forEach((v,i)=>{
+    const plainText=`VIDEO ${i+1}\n${'='.repeat(50)}\n\n`+
+      v.segments.map(s=>s.label==='Caption'?`CAPTION:\n${s.text}`:`[${s.label.toUpperCase()}${s.time?' — '+s.time:''}]\n${s.text}`).join('\n\n');
+
+    const segsHTML=v.segments.filter(s=>s.label!=='Caption').map(s=>`
+      <div class="script-segment ${s.label==='Closer'&&v.includesJBU?'jbu-segment':''}">
+        <div class="segment-header">
+          <span>${s.icon}</span>
+          <span class="segment-title">${s.label}</span>
+          ${s.time?`<span class="segment-time">${s.time}</span>`:''}
+        </div>
+        <div class="spoken-text">${s.text.replace(/\n/g,'<br>')}</div>
+      </div>`).join('');
+
+    const cap=v.segments.find(s=>s.label==='Caption');
+    const card=document.createElement('div');
+    card.className='video-card';
+    card.innerHTML=`
+      <div class="video-card-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="video-num">VIDEO ${String(i+1).padStart(2,'0')}</div>
+          <div class="hook-badge">${v.hookType}</div>
+          ${v.includesJBU?'<div class="jbu-badge">JBU mention</div>':''}
+          <div class="duration-tag">${v.duration}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="tag tag-tiktok">TikTok</span>
+          <span class="tag tag-youtube">YT Shorts</span>
+          <button class="copy-btn" onclick="copyScript(${i})">COPY SCRIPT</button>
+        </div>
+      </div>
+      <div class="video-card-body">
+        <div class="full-script">${segsHTML}</div>
+        ${cap?`<div style="margin-top:14px;background:var(--surface);border-radius:8px;padding:14px 18px;"><div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;">📱 Caption</div><div style="font-size:13px;color:var(--muted);line-height:1.6;">${cap.text}</div></div>`:''}
+        <div class="pipeline-steps">
+          <div class="pipe-step">Script ✓</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="tool">ElevenLabs</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="tool">HeyGen IV</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="tool">CapCut</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">🚀 Post</div>
+        </div>
+      </div>`;
+    window['_script_'+i]=plainText;
+    grid.appendChild(card);
+  });
+}
+
+function copyScript(i){
+  navigator.clipboard.writeText(window['_script_'+i]||'').catch(()=>{});
+  const btns=document.querySelectorAll('.copy-btn');
+  if(btns[i]){btns[i].textContent='COPIED ✓';setTimeout(()=>{btns[i].textContent='COPY SCRIPT';},2000);}
+}
+
+function goBack(){
+  document.getElementById('scripts-output').innerHTML='';
+  setStep(1);
+}
+</script>
+
+
+</body></html>
